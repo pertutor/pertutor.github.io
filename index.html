@@ -1,0 +1,218 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl" data-theme="light">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>نمایشگر پالت رنگی تعاملی</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- Chosen Palette: Project Palette (Based on source file) -->
+  <!-- Application Structure Plan: The application is structured as an interactive dashboard. The core feature is a theme switcher (light/dark) in the header, which dynamically changes the entire UI's theme and re-renders the color palette cards below. The colors are displayed in a responsive grid of cards. Each card shows the color's name, a visual swatch, its hex code, and a one-click "copy" button. This structure was chosen because it's more useful and engaging than a static list. It acts as both a style guide and a practical tool for designers and developers, allowing them to see the colors in a real-world context and easily use them. -->
+  <!-- Visualization & Content Choices: Report Info: Hex color codes for light/dark UI themes. -> Goal: Inform, Organize, and provide a utility. -> Viz/Presentation Method: The primary visualization is the application itself, which uses the selected theme's colors. Individual colors are presented as "cards" in a grid, each containing a color swatch, name, and hex code. This is a direct and practical way to display a color palette. -> Interaction: 1) A theme toggle button switches between light and dark modes, updating all UI elements and card values. 2) A "copy" button on each card copies the hex code to the clipboard. -> Justification: This interactive approach provides immediate feedback and context, which a static table cannot. It turns a reference document into a functional tool. -> Library/Method: Vanilla JavaScript for logic, Tailwind CSS for styling and layout. -->
+  <!-- CONFIRMATION: NO SVG graphics used. NO Mermaid JS used. -->
+  <style>
+    :root {
+      --background: #fdfbff;
+      --on-background: #1a1c1e;
+      --surface: #faf9fd;
+      --surface-variant: #e0e2ec;
+      --on-surface-variant: #43474e;
+      --primary: #235fa6;
+      --primary-container: #d5e3ff;
+      --on-primary-container: #001b3b;
+      --outline: #74777f;
+    }
+
+    [data-theme="dark"] {
+      --background: #1a1c1e;
+      --on-background: #e3e2e6;
+      --surface: #121316;
+      --surface-variant: #43474e;
+      --on-surface-variant: #c4c6cf;
+      --primary: #a7c8ff;
+      --primary-container: #004788;
+      --on-primary-container: #d5e3ff;
+      --outline: #8e9199;
+    }
+
+    body {
+      background-color: var(--background);
+      color: var(--on-background);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .color-card {
+      background-color: var(--surface);
+      border: 1px solid var(--surface-variant);
+      transition: background-color 0.3s ease, border-color 0.3s ease;
+    }
+
+    .copy-button {
+      background-color: var(--primary-container);
+      color: var(--on-primary-container);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+
+    .theme-toggle {
+      background-color: var(--surface-variant);
+      color: var(--on-surface-variant);
+      transition: background-color 0.3s ease, color 0.3s ease;
+    }
+  </style>
+</head>
+<body class="font-sans">
+
+<div class="container mx-auto p-4 md:p-8">
+
+  <header class="flex justify-between items-center mb-8">
+    <h1 class="text-2xl md:text-3xl font-bold" style="color: var(--primary);">🎨 پالت رنگی پروژه</h1>
+    <button id="theme-toggle" class="theme-toggle p-2 rounded-full focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-offset-[var(--background)]" style="border-color: var(--outline);">
+      <span class="text-xl">🌙</span>
+    </button>
+  </header>
+
+  <main>
+    <p class="mb-6 text-lg" style="color: var(--on-surface-variant);">
+      این یک نمایشگر تعاملی برای پالت رنگی پروژه است. شما می‌توانید با استفاده از دکمه بالا بین تم روشن و تیره جابجا شوید تا کاربرد رنگ‌ها را در عمل مشاهده کنید. برای کپی کردن کد هر رنگ، کافیست روی دکمه مربوط به آن کلیک کنید.
+    </p>
+    <div id="palette-grid" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4 md:gap-6">
+    </div>
+  </main>
+
+  <footer class="text-center mt-12 py-4 border-t" style="border-color: var(--surface-variant);">
+    <p style="color: var(--on-surface-variant);">طراحی شده برای نمایش و استفاده آسان از پالت رنگی.</p>
+  </footer>
+
+</div>
+
+<div id="toast" class="fixed bottom-5 left-1/2 -translate-x-1/2 bg-green-500 text-white py-2 px-5 rounded-lg shadow-lg opacity-0 transition-opacity duration-300">
+  کد رنگ کپی شد!
+</div>
+
+
+<script>
+  document.addEventListener('DOMContentLoaded', () => {
+    const colors = {
+      light: {
+        "Primary": "#235fa6",
+        "On Primary": "#ffffff",
+        "Primary Container": "#d5e3ff",
+        "Secondary": "#555f71",
+        "On Secondary": "#ffffff",
+        "Secondary Container": "#d9e3f8",
+        "Tertiary": "#6e5676",
+        "On Tertiary": "#ffffff",
+        "Tertiary Container": "#f8d8fe",
+        "Error": "#ba1a1a",
+        "On Error": "#ffffff",
+        "Error Container": "#ffdad6",
+        "Background": "#fdfbff",
+        "On Background": "#1a1c1e",
+        "Outline": "#74777f",
+        "Surface": "#faf9fd",
+        "On Surface": "#1a1c1e",
+        "Surface Variant": "#e0e2ec",
+        "On Surface Variant": "#43474e",
+        "Surface Container Highest": "#e3e2e6",
+        "Surface Container High": "#e9e7eb",
+        "Surface Container": "#eeedf1",
+        "Surface Container Low": "#f4f3f7",
+        "Surface Container Lowest": "#ffffff",
+      },
+      dark: {
+        "Primary": "#a7c8ff",
+        "On Primary": "#003060",
+        "Primary Container": "#004788",
+        "Secondary": "#bdc7dc",
+        "On Secondary": "#273141",
+        "Secondary Container": "#3d4758",
+        "Tertiary": "#dbbde2",
+        "On Tertiary": "#3e2845",
+        "Tertiary Container": "#553e5d",
+        "Error": "#ffb4ab",
+        "On Error": "#690005",
+        "Error Container": "#93000a",
+        "Background": "#1a1c1e",
+        "On Background": "#e3e2e6",
+        "Outline": "#8e9199",
+        "Surface": "#121316",
+        "On Surface": "#c7c6ca",
+        "Surface Variant": "#43474e",
+        "On Surface Variant": "#c4c6cf",
+        "Surface Container Highest": "#343538",
+        "Surface Container High": "#292a2d",
+        "Surface Container": "#1e2023",
+        "Surface Container Low": "#1a1c1e",
+        "Surface Container Lowest": "#0d0e11",
+      }
+    };
+
+    const themeToggle = document.getElementById('theme-toggle');
+    const paletteGrid = document.getElementById('palette-grid');
+    const toast = document.getElementById('toast');
+    const htmlElement = document.documentElement;
+
+    function renderPalette(theme) {
+      paletteGrid.innerHTML = '';
+      const currentPalette = colors[theme];
+      for (const name in currentPalette) {
+        const colorCode = currentPalette[name];
+        const card = document.createElement('div');
+        card.className = 'color-card rounded-lg p-4 flex flex-col shadow-md hover:shadow-lg transition-shadow duration-300';
+
+        card.innerHTML = `
+                        <div class="w-full h-24 rounded-md mb-4" style="background-color: ${colorCode};"></div>
+                        <h3 class="text-lg font-semibold" style="color: var(--on-background);">${name}</h3>
+                        <p class="text-sm font-mono my-2 p-2 rounded" style="color: var(--on-surface-variant); background-color: var(--surface-variant); text-align: left; direction: ltr;">${colorCode}</p>
+                        <button class="copy-button mt-auto w-full py-2 px-4 rounded-md font-semibold text-sm focus:outline-none focus:ring-2 focus:ring-offset-2" style="--ring-offset-color: var(--surface); --ring-color: var(--primary);" data-color="${colorCode}">
+                            📋 کپی کن
+                        </button>
+                    `;
+        paletteGrid.appendChild(card);
+      }
+    }
+
+    function toggleTheme() {
+      const currentTheme = htmlElement.getAttribute('data-theme');
+      const newTheme = currentTheme === 'light' ? 'dark' : 'light';
+      htmlElement.setAttribute('data-theme', newTheme);
+      themeToggle.querySelector('span').textContent = newTheme === 'light' ? '🌙' : '☀️';
+      renderPalette(newTheme);
+    }
+
+    function showToast() {
+      toast.classList.remove('opacity-0');
+      setTimeout(() => {
+        toast.classList.add('opacity-0');
+      }, 2000);
+    }
+
+    paletteGrid.addEventListener('click', (e) => {
+      if (e.target.classList.contains('copy-button')) {
+        const colorToCopy = e.target.getAttribute('data-color');
+        const tempTextArea = document.createElement('textarea');
+        tempTextArea.value = colorToCopy;
+        document.body.appendChild(tempTextArea);
+        tempTextArea.select();
+        try {
+          document.execCommand('copy');
+          showToast();
+          const originalText = e.target.innerHTML;
+          e.target.innerHTML = '✅ کپی شد!';
+          setTimeout(() => {
+            e.target.innerHTML = originalText;
+          }, 2000);
+        } catch (err) {
+          console.error('Failed to copy text: ', err);
+        }
+        document.body.removeChild(tempTextArea);
+      }
+    });
+
+    themeToggle.addEventListener('click', toggleTheme);
+
+    renderPalette('light');
+  });
+</script>
+</body>
+</html>
+
